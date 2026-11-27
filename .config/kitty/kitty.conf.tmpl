@@ -1,0 +1,64 @@
+# Font
+font_family      family="{{ font.family }}"
+bold_font        auto
+italic_font      auto
+bold_italic_font auto
+font_size {{ fpt() }}
+modify_font baseline 0.5
+
+# Aesthetics
+window_margin_width 0
+window_padding_width {{ px(2) }}
+background_opacity {{ op.bg }}
+
+# Symbols
+cursor_shape underline
+cursor_shape_unfocused underline
+shell_integration no-cursor
+cursor_trail 1
+
+# Utils
+confirm_os_window_close 0
+
+# Use fish shell
+shell fish
+
+# Copy
+map ctrl+c    copy_or_interrupt
+
+# Search
+map ctrl+f   launch --location=hsplit --allow-remote-control kitty +kitten search.py @active-kitty-window-id
+map kitty_mod+f   launch --location=hsplit --allow-remote-control kitty +kitten search.py @active-kitty-window-id
+
+# Scroll & Zoom
+map page_up    scroll_page_up
+map page_down    scroll_page_down
+
+map ctrl+plus  change_font_size all +1
+map ctrl+equal  change_font_size all +1
+map ctrl+kp_add  change_font_size all +1
+map ctrl+minus       change_font_size all -1
+map ctrl+underscore       change_font_size all -1
+map ctrl+kp_subtract       change_font_size all -1
+map ctrl+0 change_font_size all 0
+map ctrl+kp_0 change_font_size all 0
+
+# Colors
+# (generated from brassland.toml, [terminal] section)
+color0 {{ t.color0.hex }}
+color1 {{ t.color1.hex }}
+color2 {{ t.color2.hex }}
+color3 {{ t.color3.hex }}
+color4 {{ t.color4.hex }}
+color5 {{ t.color5.hex }}
+color6 {{ t.color6.hex }}
+color7 {{ t.color7.hex }}
+
+color8 {{ t.color8.hex }}
+color9 {{ t.color9.hex }}
+color10 {{ t.color10.hex }}
+color11 {{ t.color11.hex }}
+color12 {{ t.color12.hex }}
+color13 {{ t.color13.hex }}
+color14 {{ t.color14.hex }}
+color15 {{ t.color15.hex }}

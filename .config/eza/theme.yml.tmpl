@@ -1,0 +1,51 @@
+filekinds:
+  normal:
+    foreground: White
+  directory:
+    foreground: "{{ c.accent.hex }}"
+  symlink:
+    foreground: Red
+  executable:
+    foreground: White
+perms:
+  user_read:
+    foreground: Red
+    is_bold: true
+  user_write:
+    foreground: Red
+    is_bold: true
+  user_execute_file:
+    foreground: Red
+    is_bold: true
+  user_execute_other:
+    foreground: Red
+    is_bold: true
+  group_read:
+    foreground: Red
+  group_write:
+    foreground: Red
+  group_execute:
+    foreground: Red
+  other_read:
+    foreground: Yellow
+  other_write:
+    foreground: Red
+  other_execute:
+    foreground: Green
+filenames:
+  # Just change the icon glyph
+  Cargo.toml: {filename: {foreground: "{{ t.color9.hex }}"}, icon: {glyph: 🦀}}
+  Cargo.lock: {icon: {glyph: 🦀}}
+extensions:
+  rs: {filename: {foreground: Red}, icon: {glyph: 🦀}}
+
+  nix: {icon: {glyph: ❄, style: {foreground: White}}}
+  pdf: {filename: {foreground: White}, icon: {glyph: , style: {foreground: White}}}
+  docx: {filename: {foreground: "{{ t.color10.hex }}"}, icon: {glyph: , style: {foreground: "{{ t.color10.hex }}"}}}
+
+  jar: {filename: {foreground: "{{ t.color9.hex }}"}, icon: {glyph: , style: {foreground: "{{ t.color9.hex }}"}}}
+  zip: {filename: {foreground: "{{ t.color9.hex }}"}, icon: {style: {foreground: "{{ t.color9.hex }}"}}}
+  gz: {filename: {foreground: "{{ t.color9.hex }}"}, icon: {style: {foreground: "{{ t.color9.hex }}"}}}
+
+  png: {filename: {foreground: "{{ t.color12.hex }}"}, icon: {style: {foreground: "{{ t.color12.hex }}"}}}
+  svg: {filename: {foreground: "{{ t.color12.hex }}"}, icon: {style: {foreground: "{{ t.color12.hex }}"}}}

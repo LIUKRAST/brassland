@@ -1,0 +1,41 @@
+{
+    "height": {{ px(9) }},
+    "spacing": {{ px(1) }},
+    "modules-left": ["custom/cava1", "custom/cava2", "custom/cava3", "custom/cava4"],
+    "modules-right": [
+        "tray",
+        "hyprland/workspaces",
+        "custom/clock"
+    ],
+    "tray": {
+        "spacing": {{ px(2.5) }}
+    },
+    "custom/clock": {
+        "exec": "date '+%a %-d %b %H:%M' | sed 's/.*/\\L&/'",
+        "interval": 10,
+        "format": "  {} "
+    },
+    "hyprland/workspaces": {
+        "all-outputs": false,
+        "active-only": false,
+        "format": "{icon}",
+        "format-icons": {
+            "1": "\udbc0\udc31",
+            "2": "\udbc0\udc32",
+            "3": "\udbc0\udc33",
+            "4": "\udbc0\udc34",
+            "5": "\udbc0\udc35",
+            "6": "\udbc0\udc36",
+            "7": "\udbc0\udc37",
+            "8": "\udbc0\udc38",
+            "9": "\udbc0\udc39",
+            "10": "\udbc0\udc31\udbc0\udc30",
+            "default": "{id}"
+        },
+        "height": {{ px(9) }}
+    },
+    "custom/cava1": { "exec": "~/.config/waybar/cava.sh 1", "return-type": "json", "format": "{}", "tooltip": false },
+    "custom/cava2": { "exec": "~/.config/waybar/cava.sh 2", "return-type": "json", "format": "{}", "tooltip": false },
+    "custom/cava3": { "exec": "~/.config/waybar/cava.sh 3", "return-type": "json", "format": "{}", "tooltip": false },
+    "custom/cava4": { "exec": "~/.config/waybar/cava.sh 4", "return-type": "json", "format": "{}", "tooltip": false }
+}

@@ -1,0 +1,25 @@
+.thunar * {
+    font-family: "{{ font.family }}";
+}
+
+window.background,
+.thunar,
+.thunar .sidebar,
+.thunar .view,
+.thunar iconview,
+.thunar treeview.view,
+.thunar toolbar,
+.thunar statusbar,
+.thunar scrolledwindow,
+.thunar paned > separator {
+    background-color: {{ c.bg.alpha(op.bg).css }};
+    color: {{ c.fg.hex }};
+}
+
+/* Selezione */
+.thunar .view:selected,
+.thunar iconview:selected,
+.thunar treeview.view:selected {
+    background-color: {{ c.fg.alpha(op.selection).css }};
+    color: {{ c.fg.hex }};
+}

@@ -1,0 +1,75 @@
+/* Sizes in art pixels: px(n) = n * scale.gui (see brassland.toml) */
+configuration {
+    font: "{{ font.family }} {{ fpt() }}";
+    show-icons: true;
+    display-drun: "";
+}
+
+* {
+    bg:       {{ c.bg.alpha(op.bg).hexa }};
+
+    background-color: transparent;
+    text-color: {{ c.fg.hex }};
+}
+
+window {
+    background-color: @bg;
+    border: {{ px(0.5) }}px;
+    border-color: {{ c.fg.hex }};
+    border-radius: 0;
+    width: {{ px(150) }}px;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    padding: {{ px(2) }}px;
+    spacing: {{ px(2) }}px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    background-color: #00000000;
+    padding: {{ px(2) }}px;
+    spacing: {{ px(2) }}px;
+}
+
+prompt { text-color: {{ c.fg.hex }}; }
+
+entry {
+    placeholder: "Search";
+    placeholder-color: {{ c.fg.hex }};
+    text-color: {{ c.fg.hex }};
+}
+
+listview {
+    lines: 8;
+    scrollbar: false;
+    spacing: {{ px(1) }}px;
+    border: 0px;
+}
+
+element {
+    padding: {{ px(1.5) }}px;
+    spacing: {{ px(2) }}px;
+    border-radius: 0;
+}
+
+element selected.normal {
+    background-color: {{ c.fg.hex }};
+    text-color: {{ c.bg.hex }};
+}
+
+element-icon {
+    size: {{ px(12) }}px;
+}
+
+element-text {
+    vertical-align: 0.5;
+    highlight: {{ c.accent.hex }};
+}
+
+element.normal.normal,
+element.alternate.normal {
+    background-color: #00000000;
+    text-color: {{ c.fg_dim.hex }};
+}

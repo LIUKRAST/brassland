@@ -1,0 +1,25 @@
+# Dependencies checked by install.sh
+# <package (Arch name)>  <command to look for>  <required|optional>  [what for]
+
+hyprland      Hyprland    required   compositor, >= 0.57 (Lua config)
+hyprpaper     hyprpaper   required   wallpaper
+waybar        waybar      required   bar
+cava          cava        required   audio visualizer in the bar
+rofi          rofi        required   launcher (needs Wayland support, rofi >= 2.0)
+kitty         kitty       required   terminal
+fish          fish        required   shell
+starship      starship    required   prompt
+eza           eza         required   ls with icons
+fastfetch     fastfetch   required   system info
+stow          stow        required   links the dotfiles into ~
+python        python3     required   render.py (>= 3.11)
+
+# brass-windows is built by hyprpm, which needs these
+git           git         required   hyprpm
+cmake         cmake       required   hyprpm
+meson         meson       required   hyprpm
+cpio          cpio        required   hyprpm
+pkgconf       pkg-config  required   hyprpm
+
+hyprland-guiutils  hyprland-run  optional   Hyprland dialogs, themed by hyprtoolkit.conf
+thunar        thunar      optional   file manager, themed by gtk.css

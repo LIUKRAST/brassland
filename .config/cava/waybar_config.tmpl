@@ -1,0 +1,14 @@
+[general]
+bars = 4
+framerate = 30
+
+[input]
+method = pipewire
+source = {{ cava.source }}
+
+[output]
+method = raw
+raw_target = /dev/stdout
+data_format = ascii
+ascii_max_range = 13
+bar_delimiter = 59

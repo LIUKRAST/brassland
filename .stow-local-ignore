@@ -1,0 +1,15 @@
+# Files of the package that must NOT be linked into ~
+# (this file replaces stow's default ignore list, so it repeats it)
+\.git
+\.gitignore
+\.gitmodules
+\.stow-local-ignore
+.+~
+\#.*\#
+^/README.*
+^/LICENSE.*
+^/brassland(\.local)?\.toml
+^/render\.py
+^/install\.sh
+^/packages.*
+.+\.tmpl

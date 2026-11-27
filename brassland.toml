@@ -1,0 +1,81 @@
+# ─────────────────────────────────────────────────────────────
+#  Brassland settings
+#
+#  After a change run ./render.py, then reload
+#  (hyprctl reload, restart waybar and kitty).
+#  Personal overrides go in brassland.local.toml (not tracked by git).
+# ─────────────────────────────────────────────────────────────
+
+[scale]
+# The whole rice is pixel art drawn on a grid of "art pixels".
+# gui = how many screen pixels per side one art pixel takes
+#   1 -> 1 art pixel = 1x1 screen pixels
+#   4 -> 1 art pixel = 4x4 screen pixels
+gui = 4
+
+# Same for text: 1 font pixel = `font` screen pixels.
+font = 2
+
+
+[font]
+family = "MonocraftFive"
+# Sizes in font pixels (multiplied by scale.font)
+size       = 9   # kitty, rofi, waybar, gtk, hyprtoolkit  (9 * 2 = 18px = 13.5pt)
+title_size = 8   # title of floating windows (brasswindows)
+
+
+[colors]
+accent = "#ff9e64"   # brass orange: rofi highlight, eza folders, fastfetch keys
+fg     = "#ffffff"   # text, focused window outline, rofi border
+fg_dim = "#aaaaaa"   # secondary text (unselected rofi entries)
+bg     = "#000000"   # background of bar, launcher, terminal
+urgent = "#ff5555"   # urgent workspace in waybar
+
+outline_active   = "#ffffff"
+outline_inactive = "#00000000"
+
+
+[opacity]
+bg        = 0.7922   # translucent background: kitty, rofi, gtk, hyprtoolkit
+selection = 0.25     # selection in thunar
+
+
+[terminal]
+# 16-color palette (kitty, eza)
+color0  = "#000000"
+color1  = "#aa0000"
+color2  = "#00aa00"
+color3  = "#ffaa00"
+color4  = "#0000aa"
+color5  = "#aa00aa"
+color6  = "#00aaaa"
+color7  = "#aaaaaa"
+color8  = "#555555"
+color9  = "#ff5555"
+color10 = "#55ff55"
+color11 = "#ffff55"
+color12 = "#5555ff"
+color13 = "#ff55ff"
+color14 = "#55ffff"
+color15 = "#ffffff"
+
+
+[windows]
+# brasswindows (in art pixels)
+corner          = "1"        # e.g. "2,1" or "3,1,1" for rounder corners
+border_size     = 1          # outline thickness
+gap             = 1          # Hyprland gaps
+bar_height      = 9          # title bar of floating windows
+on_double_click = "maximize"
+float_mode      = false      # true = every window floats (and gets the bar)
+
+
+[cava]
+# Audio source of the visualizer in waybar ("auto" = default output).
+# For a specific sink: "<sink_name>.monitor" (see `pactl list short sinks`)
+source = "auto"
+
+
+[fastfetch]
+# Fastfetch title. "{user-name}" = your user name
+title = "{user-name}"
