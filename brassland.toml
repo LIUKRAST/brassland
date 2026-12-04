@@ -86,24 +86,30 @@ size = 7   # font pixels
 "steam"                            = "steam"
 "vesktop_status_icon_*"            = "vesktop"
 "tray-icon tray app wavesink-tray" = "wavesink"
-"tray-icon tray app [0-9]*"        = false      # tray-icon apps without an ID (ytm-rs: see [music])
 
 
 [music]
 # Music controls on the left of the bar (waybar-music/, build it with
 # `make -C waybar-music`): seek bar, previous, play/pause, next, a button
-# that opens the player (or starts it when it is not running) and the title
-# of the song.
-# Icons: music/prev.png, play.png, pause.png, next.png (7x7 font pixels) and
-# music/knob.png (the seek bar handle, up to 7 tall). Each can have a
-# <name>_hover.png. The open button uses tray/<app_icon>.png.
-player     = "ytm_rs"              # MPRIS name of the player (see `playerctl -l`)
-launch     = "gtk-launch ytm-rs"   # starts the player when it is not running
-app_icon   = "ytm-rs"
-seek_width = 40                    # font pixels
-gap        = 2                     # font pixels between the elements
-line_y     = 3                     # row of the seek line in the 7-pixel strip (0 = top)
-title_length = 24                  # "artist - title" after the open button, cut to this many characters (0 = hide)
+# that opens the player (or starts the default one when none is running)
+# and "artist - title".
+# Icons: music/prev.png, play.png, pause.png, next.png (7x7 font pixels),
+# music/knob.png (the seek bar handle, up to 7 tall) and music/app.png (the
+# open button for players without an icon in [music.apps]). Each can have a
+# <name>_hover.png.
+player       = "auto"     # "auto" = the last player that played; or one MPRIS name (`playerctl -l`)
+default      = "ytm_rs"   # started by the open button when no player is running
+seek_width   = 40         # font pixels
+gap          = 2          # font pixels between the elements
+line_y       = 3          # row of the seek line in the 7-pixel strip (0 = top)
+title_length = 24         # "artist - title" after the open button, cut to this many characters (0 = hide)
+
+[music.apps]
+# MPRIS name = { icon = tray/<icon>.png for the open button,
+#                tray = text of its tray icon (hidden from the tray: the player lives in the music controls),
+#                launch = command that starts it }
+ytm_rs    = { icon = "ytm-rs",    tray = "ytm-rs",    launch = "gtk-launch ytm-rs" }
+SimpMusic = { icon = "simpmusic", tray = "SimpMusic", launch = "gtk-launch com-maxrave-simpmusic-MainKt" }
 
 
 [cava]

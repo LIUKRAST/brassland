@@ -11,6 +11,7 @@
 ^/install\.sh
 ^/packages.*
 ^/tray
+^/docs
 ^/music
 ^/waybar-music
 .+\.tmpl

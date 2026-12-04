@@ -180,7 +180,7 @@ def scale_icons(name: str, k: int) -> tuple[list[Path], set[str]]:
     return outputs, set(sources)
 
 
-def build_icons(cfg: dict) -> tuple[list[Path], dict]:
+def build_icons(cfg: dict) -> tuple[list[Path], dict, dict, list]:
     k = cfg["scale"]["font"]
     if k != int(k):
         raise SystemExit("the icons need an integer scale.font")
@@ -197,19 +197,33 @@ def build_icons(cfg: dict) -> tuple[list[Path], dict]:
         else:
             print(f"  tray: tray/{name}.png not found, {app!r} keeps its own icon")
     music = cfg.get("music", {})
-    for name in ("prev", "play", "pause", "next", "knob"):
+    for name in ("prev", "play", "pause", "next", "knob", "app"):
         if name not in names["music"]:
             print(f"  music: music/{name}.png not found")
-    if music.get("app_icon") and music["app_icon"] not in names["tray"]:
-        print(f"  music: tray/{music['app_icon']}.png not found")
-    return outputs, icons
+    apps = music.get("apps", {})
+    tray_png = lambda name: str(ICON_LINK / "tray" / f"{name}.png")
+    music_cfg = {"player": music.get("player", "auto"),
+                 "fallback-icon": str(ICON_LINK / "music" / "app.png")}
+    hidden = []
+    for player, app in apps.items():
+        if app.get("icon"):
+            if app["icon"] not in names["tray"]:
+                print(f"  music: tray/{app['icon']}.png not found, {player} uses music/app.png")
+            music_cfg[f"app-icon:{player}"] = tray_png(app["icon"])
+        if app.get("tray"):
+            hidden.append(app["tray"])
+    default = apps.get(music.get("default", ""), {})
+    if default.get("launch"):
+        music_cfg["launch"] = default["launch"]
+    music_cfg["launch-icon"] = tray_png(default["icon"]) if default.get("icon") else music_cfg["fallback-icon"]
+    return outputs, icons, music_cfg, hidden
 
 
 def section(d: dict, colors: bool = False) -> SimpleNamespace:
     return SimpleNamespace(**{k: Color(v) if colors else v for k, v in d.items()})
 
 
-def namespace(cfg: dict, tray_icons: dict) -> dict:
+def namespace(cfg: dict, tray_icons: dict, music_cfg: dict, tray_hidden: list) -> dict:
     gui = cfg["scale"]["gui"]
     fscale = cfg["scale"]["font"]
     font = section(cfg["font"])
@@ -239,6 +253,8 @@ def namespace(cfg: dict, tray_icons: dict) -> dict:
         "tray_icons": tray_icons,
         "music": section(cfg.get("music", {})),
         "music_icons": str(ICON_LINK / "music"),
+        "music_cfg": music_cfg,
+        "tray_hidden": tray_hidden,
         "home": str(Path.home()),
         "lua": lua,
         "json": lambda x: json.dumps(x, ensure_ascii=False),
@@ -285,8 +301,8 @@ def write_gitignore(outputs):
 
 def main():
     cfg = load_config()
-    outputs, tray_icons = build_icons(cfg)
-    ns = namespace(cfg, tray_icons)
+    outputs, tray_icons, music_cfg, tray_hidden = build_icons(cfg)
+    ns = namespace(cfg, tray_icons, music_cfg, tray_hidden)
 
     for tmpl in sorted(ROOT.rglob("*.tmpl")):
         if ".git" in tmpl.relative_to(ROOT).parts:

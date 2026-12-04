@@ -1,10 +1,16 @@
 # Brassland
 
-A pixel-art rice for Hyprland. Everything sits on one grid of chunky
-"art pixels": stair-stepped window corners, a pixel title bar on floating
-windows, a pixel font, a pixel icon theme.
+![Brassland](docs/display.png)
 
-<!-- TODO: screenshot -->
+Inspired from [Brassworks](https://brassworks.opnsoc.org/)'s main menu screen (unless they changed it)
+
+Based on minecraft GUI, this is a pixel-art rice for Hyprland. Everything is meant to be pixel-perfect, and should work fine on any screen, but if you find any issues, feel free to report them here!
+
+For the rice to be 100% working as intended:
+- The font size must be half the gui size or smaller
+- Your screen must be divisible by the gui size (e.g. 1080 divided by 4 is ok!)
+
+Brassland was built with these programs. It is still in beta, but feel free to let me know if anything is not working.
 
 | Part        | Program                                                        |
 |-------------|----------------------------------------------------------------|
@@ -77,42 +83,103 @@ and overrides `brassland.toml`, so `git pull` never conflicts with it:
 source = "my_sink.monitor"   # see: pactl list short sinks
 ```
 
-### Tray icons
+### Icons
+Brasscons includes a lot of pixel art icons, drawn by me. Not every program is supported, so here is the list. Feel free to ask for a new icon through an issue:
 
-Apps in the tray can show a pixel-art icon of your own instead of theirs.
-Draw it in `tray/<name>.png` at one screen pixel per pixel, `tray.size`
-pixels square (7 by default), and map the app's ID to it in `[tray.icons]`.
-The icons sit next to text, so `render.py` scales them by `scale.font`, like
-the font, without smoothing. New icons need `switch-rice` (or `stow -R`) to be linked into `~`.
+- ArtCraft Launcher
+- Blackmagic RAW Player
+- Blackmagic RAW Speed Test
+- Blockbench
+- Brassworks Launcher
+- ChiPass
+- CLion
+- CMake
+- Code - OSS
+- DaVinci Control Panels Setup
+- DaVinci Resolve
+- Dolphin
+- Fluxer
+- FontForge
+- GridCraft
+- Hardware Locality (lstopo)
+- Horizon
+- IntelliJ IDEA
+- JetBrains Toolbox
+- kitty
+- Kvantum Manager
+- Linux
+- OBS Studio
+- OpenJDK Java
+- Passwords and Keys (Seahorse)
+- PdfCraft
+- pgAdmin 4
+- PhotoCraft
+- qpwgraph
+- Qt V4L2 test utility
+- Qt V4L2 video capture utility
+- Qt5 Settings
+- Rofi
+- RustRover
+- Steam
+- Telegram
+- Thunar
+- VectorCraft
+- Vesktop
+- Visual Studio Code
+- WaveSink
+- WebStorm
+- WordCraft
+- Zen Browser
 
-To list the IDs of the apps in the tray right now:
+Steam games:
 
-```sh
-busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
-  org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | grep -o '"[^"]*"' |
-  tr -d '"' | while read -r item; do
-    svc=${item%%/*}; path=/${item#*/}; [ "$path" = "/$svc" ] && path=/StatusNotifierItem
-    busctl --user get-property "$svc" "$path" org.kde.StatusNotifierItem Id
-  done
-```
+- Aseprite
+- Counter-Strike 2
+- Five Nights at Freddy's: Secret of the Mimic
+- Geometry Dash
+- Overcooked
+- R.E.P.O.
+
+Brasscons also includes icons in the tray, which are 7x7. These tray icons are currently supported:
+
+- Steam
+- Vesktop
+- WaveSink
+- ytm-rs (YouTube Music client, used by the music controls)
 
 ### Music controls
 
 On the left of the bar, after the audio visualizer, `brassmusic` shows a seek
 bar you can drag, previous / play-pause / next, a button that opens the
-player (or starts it, when it is not running) and "artist - title", cut
-to `music.title_length` characters. It follows one MPRIS player,
-set in `[music]` (`playerctl -l` lists them); while that player is closed,
-only the open button is shown.
+player and "artist - title", cut to `music.title_length` characters.
+
+It works with any player that supports MPRIS (`playerctl -l` lists the open
+ones). With `player = "auto"` it follows the last player that played; set it
+to one MPRIS name to follow only that one. When no player is open, only the
+open button is shown, and it starts the `default` player.
+
+The open button brings the player window back: through MPRIS when the player
+supports it, otherwise through the player's tray icon (or its tray menu entry
+"Open ...") or its window. Players listed in `[music.apps]` get their own
+icon on the button and are hidden from the tray on the right:
+
+```toml
+[music.apps]
+SimpMusic = { icon = "simpmusic", tray = "SimpMusic", launch = "gtk-launch com-maxrave-simpmusic-MainKt" }
+```
+
+`icon` is a 7x7 icon in `tray/`, `tray` is the text that identifies its tray
+icon, `launch` the command that starts it. If a player does not tell its song
+length, the seek bar stays grey and cannot be dragged.
 
 It is a small Waybar module in C (`waybar-music/`), built by `install.sh`;
 after changing it, run `make -C waybar-music` and restart waybar.
 
 Its icons are drawn like the tray ones, 7x7 at one screen pixel per pixel and
 scaled by `scale.font`: `music/prev.png`, `play.png`, `pause.png`, `next.png`,
-and `music/knob.png` for the seek bar handle (any width, up to 7 tall). Any of
-them can have a `<name>_hover.png` shown under the mouse. The open button
-uses the tray icon named by `music.app_icon`.
+`music/knob.png` for the seek bar handle (any width, up to 7 tall) and
+`music/app.png` for the open button of players without their own icon. Any
+of them can have a `<name>_hover.png` shown under the mouse.
 
 ### How it works
 
@@ -146,8 +213,6 @@ alpha.
 - Font: MonocraftFive is a modified version of
   [Monocraft](https://github.com/IdreesInc/Monocraft) by Idrees Hassan, under the
   SIL Open Font License 1.1 (see [`LICENSE-MonocraftFive.txt`](LICENSE-MonocraftFive.txt)).
-- Brasscons redraws the icons of third-party applications in pixel art. The
-  logos belong to their respective owners.
 
 ## License
 

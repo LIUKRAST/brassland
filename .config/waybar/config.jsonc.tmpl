@@ -10,7 +10,8 @@
     "tray": {
         "spacing": {{ px(2.5) }},
         "icon-size": {{ fpx(tray.size) }},
-        "icons": {{ json(tray_icons) }}
+        "icons": {{ json(tray_icons) }},
+        "ignore-list": {{ json(tray_hidden) }}
     },
     "cffi/music": {
         "module_path": "{{ home }}/.config/waybar/brassmusic.so",
@@ -23,10 +24,8 @@
         "line-y": {{ fpx(music.line_y) }},
         "played": "{{ c.fg.hex }}",
         "rest": "{{ c.fg_dim.hex }}",
-        "player": {{ json(music.player) }},
-        "launch": {{ json(music.launch) }},
         "icons": "{{ music_icons }}",
-        "app-icon": "{{ home }}/.config/waybar/tray/{{ music.app_icon }}.png"
+        {{ json(music_cfg)[1:-1] }}
     },
     "custom/clock": {
         "exec": "date '+%a %-d %b %H:%M' | sed 's/.*/\\L&/'",
