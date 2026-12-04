@@ -1,5 +1,3 @@
-# Files of the package that must NOT be linked into ~
-# (this file replaces stow's default ignore list, so it repeats it)
 \.git
 \.gitignore
 \.gitmodules
@@ -12,4 +10,7 @@
 ^/render\.py
 ^/install\.sh
 ^/packages.*
+^/tray
+^/music
+^/waybar-music
 .+\.tmpl

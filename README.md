@@ -77,13 +77,69 @@ and overrides `brassland.toml`, so `git pull` never conflicts with it:
 source = "my_sink.monitor"   # see: pactl list short sinks
 ```
 
+### Tray icons
+
+Apps in the tray can show a pixel-art icon of your own instead of theirs.
+Draw it in `tray/<name>.png` at one screen pixel per pixel, `tray.size`
+pixels square (7 by default), and map the app's ID to it in `[tray.icons]`.
+The icons sit next to text, so `render.py` scales them by `scale.font`, like
+the font, without smoothing. New icons need `switch-rice` (or `stow -R`) to be linked into `~`.
+
+To list the IDs of the apps in the tray right now:
+
+```sh
+busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
+  org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | grep -o '"[^"]*"' |
+  tr -d '"' | while read -r item; do
+    svc=${item%%/*}; path=/${item#*/}; [ "$path" = "/$svc" ] && path=/StatusNotifierItem
+    busctl --user get-property "$svc" "$path" org.kde.StatusNotifierItem Id
+  done
+```
+
+### Music controls
+
+On the left of the bar, after the audio visualizer, `brassmusic` shows a seek
+bar you can drag, previous / play-pause / next, a button that opens the
+player (or starts it, when it is not running) and "artist - title", cut
+to `music.title_length` characters. It follows one MPRIS player,
+set in `[music]` (`playerctl -l` lists them); while that player is closed,
+only the open button is shown.
+
+It is a small Waybar module in C (`waybar-music/`), built by `install.sh`;
+after changing it, run `make -C waybar-music` and restart waybar.
+
+Its icons are drawn like the tray ones, 7x7 at one screen pixel per pixel and
+scaled by `scale.font`: `music/prev.png`, `play.png`, `pause.png`, `next.png`,
+and `music/knob.png` for the seek bar handle (any width, up to 7 tall). Any of
+them can have a `<name>_hover.png` shown under the mouse. The open button
+uses the tray icon named by `music.app_icon`.
+
 ### How it works
 
 The files that depend on the settings are templates (`*.tmpl`, next to the
 file they produce). `render.py` replaces each `{{ expression }}` in them, for
 example `{{ px(2) }}` (2 art pixels in screen pixels) or `{{ c.accent.hex }}`.
-The variables are documented at the top of [`render.py`](render.py). The
-generated files are git-ignored.
+The generated files are git-ignored. Available names:
+
+| Name | Value |
+|---|---|
+| `gui`, `fscale` | `scale.gui` and `scale.font` |
+| `font` | `[font]` section: `font.family`, `font.size`, ... |
+| `c` | `[colors]` section: `c.accent.hex`, `c.bg.alpha(0.5).hypr` |
+| `t` | `[terminal]` section: `t.color9` |
+| `op`, `win`, `cava`, `ff`, `tray`, `music` | `[opacity]`, `[windows]`, `[cava]`, `[fastfetch]`, `[tray]`, `[music]` |
+| `px(n)` | n art pixels in screen pixels (integer) |
+| `fpx(n=font.size)` | n font pixels in screen pixels |
+| `fpt(n=font.size)` | n font pixels in points (kitty, rofi, gtk) |
+| `strip_top(h)` | y, from the top of the bar, of a strip h screen pixels tall, centered like the text |
+| `lua(x)`, `json(x)` | a Python value as a Lua or JSON literal |
+| `tray_icons` | `[tray.icons]` as app ID -> path of the scaled icon |
+| `music_icons` | folder of the scaled music icons |
+| `home` | your home folder |
+
+Color formats: `.hex` `#rrggbb`, `.hexa` `#rrggbbaa`, `.raw` `rrggbb`,
+`.hypr` `rgba(rrggbbaa)`, `.css` `rgba(r, g, b, a)`; `.alpha(a)` changes the
+alpha.
 
 ## Credits
 

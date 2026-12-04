@@ -1,19 +1,38 @@
 {
     "height": {{ px(9) }},
     "spacing": {{ px(1) }},
-    "modules-left": ["custom/cava1", "custom/cava2", "custom/cava3", "custom/cava4"],
+    "modules-left": ["custom/cava1", "custom/cava2", "custom/cava3", "custom/cava4", "cffi/music"],
     "modules-right": [
         "tray",
         "hyprland/workspaces",
         "custom/clock"
     ],
     "tray": {
-        "spacing": {{ px(2.5) }}
+        "spacing": {{ px(2.5) }},
+        "icon-size": {{ fpx(tray.size) }},
+        "icons": {{ json(tray_icons) }}
+    },
+    "cffi/music": {
+        "module_path": "{{ home }}/.config/waybar/brassmusic.so",
+        "scale": {{ fscale }},
+        "top": {{ strip_top(fpx(7)) }},
+        "seek-width": {{ fpx(music.seek_width) }},
+        "gap": {{ fpx(music.gap) }},
+        "title-length": {{ music.title_length }},
+        "line": {{ fpx(1) }},
+        "line-y": {{ fpx(music.line_y) }},
+        "played": "{{ c.fg.hex }}",
+        "rest": "{{ c.fg_dim.hex }}",
+        "player": {{ json(music.player) }},
+        "launch": {{ json(music.launch) }},
+        "icons": "{{ music_icons }}",
+        "app-icon": "{{ home }}/.config/waybar/tray/{{ music.app_icon }}.png"
     },
     "custom/clock": {
         "exec": "date '+%a %-d %b %H:%M' | sed 's/.*/\\L&/'",
         "interval": 10,
-        "format": "  {} "
+        "format": "  {} ",
+        "icon-size": 1
     },
     "hyprland/workspaces": {
         "all-outputs": false,
@@ -34,8 +53,8 @@
         },
         "height": {{ px(9) }}
     },
-    "custom/cava1": { "exec": "~/.config/waybar/cava.sh 1", "return-type": "json", "format": "{}", "tooltip": false },
-    "custom/cava2": { "exec": "~/.config/waybar/cava.sh 2", "return-type": "json", "format": "{}", "tooltip": false },
-    "custom/cava3": { "exec": "~/.config/waybar/cava.sh 3", "return-type": "json", "format": "{}", "tooltip": false },
-    "custom/cava4": { "exec": "~/.config/waybar/cava.sh 4", "return-type": "json", "format": "{}", "tooltip": false }
+    "custom/cava1": { "exec": "~/.config/waybar/cava.sh 1", "return-type": "json", "format": "{}", "tooltip": false, "icon-size": 1 },
+    "custom/cava2": { "exec": "~/.config/waybar/cava.sh 2", "return-type": "json", "format": "{}", "tooltip": false, "icon-size": 1 },
+    "custom/cava3": { "exec": "~/.config/waybar/cava.sh 3", "return-type": "json", "format": "{}", "tooltip": false, "icon-size": 1 },
+    "custom/cava4": { "exec": "~/.config/waybar/cava.sh 4", "return-type": "json", "format": "{}", "tooltip": false, "icon-size": 1 }
 }

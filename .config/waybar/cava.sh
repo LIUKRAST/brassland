@@ -1,7 +1,7 @@
 #!/bin/bash
 trap 'pkill -P $$' EXIT
 i=$1
-limit=45      # silent frames before hiding the bars (~1.5s at 30fps)
+limit=45
 zeros=0
 hidden=0
 

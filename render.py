@@ -1,35 +1,11 @@
 #!/usr/bin/env python3
-"""Renders the Brassland configs from brassland.toml.
-
-Every `<name>.tmpl` file in the package is rendered to `<name>` (same
-folder). Inside a template, `{{ expression }}` is replaced with the result
-of the Python expression. Available names:
-
-  gui, fscale          scale.gui and scale.font
-  font                 [font] section       -> font.family, font.size, ...
-  c                    [colors] section     -> c.accent.hex, c.bg.alpha(0.5).hypr
-  t                    [terminal] section   -> t.color9
-  op                   [opacity] section
-  win                  [windows] section
-  cava, ff             [cava] and [fastfetch] sections
-  px(n)                n art pixels -> screen pixels (integer)
-  fpx(n=font.size)     n font pixels -> screen pixels
-  fpt(n=font.size)     n font pixels -> points (for kitty, rofi, gtk)
-  lua(x)               Python value -> Lua literal
-
-Color formats: .hex "#rrggbb", .hexa "#rrggbbaa", .raw "rrggbb",
-.hypr "rgba(rrggbbaa)", .css "rgba(r, g, b, a)"; .alpha(a) changes the alpha.
-
-If brassland.local.toml exists (not tracked by git), its values override
-brassland.toml: put your personal settings there.
-
-The generated files are listed in .gitignore, inside the block this script
-manages; the rest of .gitignore is left alone.
-"""
+import json
 import math
 import re
+import struct
 import sys
 import tomllib
+import zlib
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -38,6 +14,9 @@ CONFIG = ROOT / "brassland.toml"
 LOCAL = ROOT / "brassland.local.toml"
 GITIGNORE = ROOT / ".gitignore"
 BEGIN, END = "# >>> render.py: files generated from the *.tmpl templates", "# <<< render.py"
+ICON_DIRS = ("tray", "music")
+ICON_OUT = ROOT / ".config/waybar"
+ICON_LINK = Path.home() / ".config/waybar"
 PLACEHOLDER = re.compile(r"\{\{\s*(.+?)\s*\}\}")
 
 
@@ -100,19 +79,150 @@ def lua(x) -> str:
     return '"' + str(x).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
+def read_png(path: Path) -> tuple[int, int, list[list[bytes]]]:
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit(f"{path}: not a PNG")
+    pos, idat, plte, trns = 8, b"", b"", b""
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        pos += 12 + n
+        if kind == b"IHDR":
+            w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", body)
+        elif kind == b"PLTE":
+            plte = body
+        elif kind == b"tRNS":
+            trns = body
+        elif kind == b"IDAT":
+            idat += body
+        elif kind == b"IEND":
+            break
+    if interlace:
+        raise SystemExit(f"{path}: interlaced PNGs are not supported")
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ctype]
+    bpp = max(1, ch * depth // 8)
+    stride = (w * ch * depth + 7) // 8
+    raw = zlib.decompress(idat)
+    prev, rows = bytearray(stride), []
+    for y in range(h):
+        f, line = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for x in range(stride):
+            a = line[x - bpp] if x >= bpp else 0
+            b = prev[x]
+            c = prev[x - bpp] if x >= bpp else 0
+            if f == 1:
+                line[x] = (line[x] + a) & 255
+            elif f == 2:
+                line[x] = (line[x] + b) & 255
+            elif f == 3:
+                line[x] = (line[x] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[x] = (line[x] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        prev = line
+        if depth == 16:
+            s = list(line[::2])
+        elif depth < 8:
+            mask = (1 << depth) - 1
+            s = [(line[k * depth // 8] >> (8 - depth - k * depth % 8)) & mask for k in range(w * ch)]
+        else:
+            s = list(line)
+        row = []
+        for x in range(w):
+            v = s[x * ch:(x + 1) * ch]
+            shift = 8 if depth == 16 else 0
+            if ctype == 3:
+                px = plte[3 * v[0]:3 * v[0] + 3] + bytes([trns[v[0]] if v[0] < len(trns) else 255])
+            elif ctype in (0, 4):
+                g = v[0] * 255 // ((1 << min(depth, 8)) - 1)
+                alpha = v[1] if ctype == 4 else 0 if trns and v[0] == int.from_bytes(trns[:2], "big") >> shift else 255
+                px = bytes([g, g, g, alpha])
+            elif ctype == 2:
+                key = trns and tuple(int.from_bytes(trns[i:i + 2], "big") >> shift for i in (0, 2, 4))
+                px = bytes(v) + bytes([0 if key == tuple(v) else 255])
+            else:
+                px = bytes(v)
+            row.append(px)
+        rows.append(row)
+    return w, h, rows
+
+
+def write_png(path: Path, w: int, h: int, rows: list[list[bytes]]):
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+    raw = b"".join(b"\0" + b"".join(row) for row in rows)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n"
+                     + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0))
+                     + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+
+
+def scale_icons(name: str, k: int) -> tuple[list[Path], set[str]]:
+    src_dir, out_dir = ROOT / name, ICON_OUT / name
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sources = {p.stem: p for p in sorted(src_dir.glob("*.png"))} if src_dir.is_dir() else {}
+    for old in out_dir.glob("*.png"):
+        if old.stem not in sources:
+            old.unlink()
+    outputs = []
+    for src in sources.values():
+        w, h, rows = read_png(src)
+        out = out_dir / src.name
+        tmp = out.with_suffix(".tmp")
+        big = [[px for px in row for _ in range(k)] for row in rows for _ in range(k)]
+        write_png(tmp, w * k, h * k, big)
+        if out.exists() and out.read_bytes() == tmp.read_bytes():
+            tmp.unlink()
+        else:
+            tmp.replace(out)
+            print(f"  wrote {out.relative_to(ROOT)}")
+        outputs.append(out.relative_to(ROOT))
+    return outputs, set(sources)
+
+
+def build_icons(cfg: dict) -> tuple[list[Path], dict]:
+    k = cfg["scale"]["font"]
+    if k != int(k):
+        raise SystemExit("the icons need an integer scale.font")
+    outputs, names = [], {}
+    for d in ICON_DIRS:
+        out, names[d] = scale_icons(d, int(k))
+        outputs += out
+    icons = {}
+    for app, name in cfg.get("tray", {}).get("icons", {}).items():
+        if name is False:
+            icons[app] = False
+        elif name in names["tray"]:
+            icons[app] = str(ICON_LINK / "tray" / f"{name}.png")
+        else:
+            print(f"  tray: tray/{name}.png not found, {app!r} keeps its own icon")
+    music = cfg.get("music", {})
+    for name in ("prev", "play", "pause", "next", "knob"):
+        if name not in names["music"]:
+            print(f"  music: music/{name}.png not found")
+    if music.get("app_icon") and music["app_icon"] not in names["tray"]:
+        print(f"  music: tray/{music['app_icon']}.png not found")
+    return outputs, icons
+
+
 def section(d: dict, colors: bool = False) -> SimpleNamespace:
     return SimpleNamespace(**{k: Color(v) if colors else v for k, v in d.items()})
 
 
-def namespace(cfg: dict) -> dict:
+def namespace(cfg: dict, tray_icons: dict) -> dict:
     gui = cfg["scale"]["gui"]
     fscale = cfg["scale"]["font"]
     font = section(cfg["font"])
 
-    def snap(x):  # round to the nearest screen pixel (0.5 -> up)
+    def snap(x):
         return int(math.floor(x + 0.5))
 
+    def strip_top(h):
+        band = snap(8 * gui)
+        return (band - h) // 2 if (band - h) % 2 == 0 else (snap(9 * gui) - h) // 2
+
     return {
+        "strip_top": strip_top,
         "gui": gui,
         "fscale": fscale,
         "font": font,
@@ -125,7 +235,13 @@ def namespace(cfg: dict) -> dict:
         "px": lambda n: snap(n * gui),
         "fpx": lambda n=None: snap((font.size if n is None else n) * fscale),
         "fpt": lambda n=None: (font.size if n is None else n) * fscale * 0.75,
+        "tray": section(cfg.get("tray", {})),
+        "tray_icons": tray_icons,
+        "music": section(cfg.get("music", {})),
+        "music_icons": str(ICON_LINK / "music"),
+        "home": str(Path.home()),
         "lua": lua,
+        "json": lambda x: json.dumps(x, ensure_ascii=False),
         "fmt": fmt,
         "round": round, "min": min, "max": max, "int": int,
     }
@@ -168,9 +284,10 @@ def write_gitignore(outputs):
 
 
 def main():
-    ns = namespace(load_config())
+    cfg = load_config()
+    outputs, tray_icons = build_icons(cfg)
+    ns = namespace(cfg, tray_icons)
 
-    outputs = []
     for tmpl in sorted(ROOT.rglob("*.tmpl")):
         if ".git" in tmpl.relative_to(ROOT).parts:
             continue
@@ -184,7 +301,7 @@ def main():
         out.chmod(tmpl.stat().st_mode & 0o777)
         outputs.append(out.relative_to(ROOT))
 
-    write_gitignore(outputs)
+    write_gitignore(sorted(outputs))
 
 
 if __name__ == "__main__":

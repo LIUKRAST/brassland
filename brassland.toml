@@ -21,7 +21,9 @@ font = 2
 family = "MonocraftFive"
 # Sizes in font pixels (multiplied by scale.font)
 size       = 9   # kitty, rofi, waybar, gtk, hyprtoolkit  (9 * 2 = 18px = 13.5pt)
-title_size = 8   # title of floating windows (brasswindows)
+title_size = 9   # title of floating windows (brasswindows)
+# MonocraftFive has 9 glyph pixels per em: only multiples of 9 come out
+# pixel-perfect (9 * scale.font 2 = 18 px = 1 glyph pixel every 2 screen px).
 
 
 [colors]
@@ -68,6 +70,40 @@ gap             = 1          # Hyprland gaps
 bar_height      = 9          # title bar of floating windows
 on_double_click = "maximize"
 float_mode      = false      # true = every window floats (and gets the bar)
+
+
+[tray]
+# Pixel-art tray icons: draw them in tray/<name>.png at 1 screen pixel per
+# pixel, `size` x `size`. They sit next to text, so render.py scales them by
+# scale.font, like the font.
+size = 7   # font pixels
+
+[tray.icons]
+# Application ID -> tray/<name>.png (name without .png); false hides the app.
+# `*` and `?` match any text, for IDs that change on every launch.
+# Apps not listed (or whose png is missing) keep their own icon.
+# To see the IDs of the running apps, see "Tray icons" in the README.
+"steam"                            = "steam"
+"vesktop_status_icon_*"            = "vesktop"
+"tray-icon tray app wavesink-tray" = "wavesink"
+"tray-icon tray app [0-9]*"        = false      # tray-icon apps without an ID (ytm-rs: see [music])
+
+
+[music]
+# Music controls on the left of the bar (waybar-music/, build it with
+# `make -C waybar-music`): seek bar, previous, play/pause, next, a button
+# that opens the player (or starts it when it is not running) and the title
+# of the song.
+# Icons: music/prev.png, play.png, pause.png, next.png (7x7 font pixels) and
+# music/knob.png (the seek bar handle, up to 7 tall). Each can have a
+# <name>_hover.png. The open button uses tray/<app_icon>.png.
+player     = "ytm_rs"              # MPRIS name of the player (see `playerctl -l`)
+launch     = "gtk-launch ytm-rs"   # starts the player when it is not running
+app_icon   = "ytm-rs"
+seek_width = 40                    # font pixels
+gap        = 2                     # font pixels between the elements
+line_y     = 3                     # row of the seek line in the 7-pixel strip (0 = top)
+title_length = 24                  # "artist - title" after the open button, cut to this many characters (0 = hide)
 
 
 [cava]

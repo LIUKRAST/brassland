@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Brassland installer: checks dependencies, renders the configs from
-# brassland.toml and links them into ~ with GNU stow.
-#
-#   ./install.sh            install
-#   ./install.sh --force    install even if some dependencies are missing
-#   ./install.sh --uninstall
 set -euo pipefail
 
 here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
@@ -26,7 +20,6 @@ case "${1:-}" in
     *) err "Unknown option: $1"; exit 1 ;;
 esac
 
-# 1. Dependencies -----------------------------------------------------------
 bold "Checking dependencies..."
 missing=(); optional=()
 while read -r name cmd kind _; do
@@ -47,11 +40,12 @@ fi
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
     || { err "Python >= 3.11 is required (tomllib)."; exit 1; }
 
-# 2. Render the configs -----------------------------------------------------
 bold "Rendering configs from brassland.toml..."
 "$here/render.py"
 
-# 3. Back up files that would block stow, then link ---------------------------
+bold "Building the waybar music module..."
+make -s -C "$here/waybar-music"
+
 dry_run=$(stow -n --no-folding -d "$parent" -t "$HOME" "$pkg" 2>&1 || true)
 conflicts=$(sed -n -e 's/.*over existing target \(.*\) since.*/\1/p' \
                    -e 's/.*existing target is [^:]*: \(.*\)/\1/p' <<< "$dry_run")
@@ -70,7 +64,6 @@ bold "Linking into $HOME..."
 stow -R --no-folding -d "$parent" -t "$HOME" "$pkg"
 fc-cache -f >/dev/null 2>&1 || true
 
-# 4. Next steps ---------------------------------------------------------------
 echo
 bold "Done. Remaining steps:"
 

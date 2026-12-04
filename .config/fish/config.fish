@@ -1,7 +1,6 @@
 if status is-interactive
     set fish_greeting
 
-    # Use starship
     function starship_transient_prompt_func
         starship module character
     end
@@ -10,8 +9,6 @@ if status is-interactive
         enable_transience
     end
     
-    # Aliases
-    # kitty doesn't clear properly so we need to do this weird printing
     alias clear "printf '\033[2J\033[3J\033[1;1H'"
     if test "$TERM" != "linux"
         alias ls 'eza --icons=auto'

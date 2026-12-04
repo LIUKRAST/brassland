@@ -1,8 +1,9 @@
-# Personal settings (see brassland.local.toml in the README)
 /brassland.local.toml
 
-# Built plugins: install them with hyprpm (see the README)
 /.config/hypr/plugins/
+
+/.config/waybar/brassmusic.so
+/.config/waybar/brassmusic.so.tmp
 
 # >>> render.py: files generated from the *.tmpl templates
 /.config/cava/waybar_config
@@ -16,5 +17,14 @@
 /.config/kitty/kitty.conf
 /.config/rofi/config.rasi
 /.config/waybar/config.jsonc
+/.config/waybar/music/knob.png
+/.config/waybar/music/next.png
+/.config/waybar/music/pause.png
+/.config/waybar/music/play.png
+/.config/waybar/music/prev.png
 /.config/waybar/style.css
+/.config/waybar/tray/steam.png
+/.config/waybar/tray/vesktop.png
+/.config/waybar/tray/wavesink.png
+/.config/waybar/tray/ytm-rs.png
 # <<< render.py

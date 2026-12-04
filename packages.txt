@@ -1,6 +1,3 @@
-# Dependencies checked by install.sh
-# <package (Arch name)>  <command to look for>  <required|optional>  [what for]
-
 hyprland      Hyprland    required   compositor, >= 0.57 (Lua config)
 hyprpaper     hyprpaper   required   wallpaper
 waybar        waybar      required   bar
@@ -13,8 +10,10 @@ eza           eza         required   ls with icons
 fastfetch     fastfetch   required   system info
 stow          stow        required   links the dotfiles into ~
 python        python3     required   render.py (>= 3.11)
+gcc           gcc         required   builds the waybar music module
+make          make        required   builds the waybar music module
+playerctl     playerctl   optional   lists the MPRIS players (for [music] player)
 
-# brass-windows is built by hyprpm, which needs these
 git           git         required   hyprpm
 cmake         cmake       required   hyprpm
 meson         meson       required   hyprpm
